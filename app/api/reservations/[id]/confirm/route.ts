@@ -96,18 +96,32 @@ export async function POST(request: Request, { params }: { params: { id: string 
     throw error;
   }
 
-  const payload = {
-    id: confirmedReservation.id,
-    productId: confirmedReservation.productId,
-    warehouseId: confirmedReservation.warehouseId,
-    quantity: confirmedReservation.quantity,
-    status: confirmedReservation.status,
-    expiresAt: confirmedReservation.expiresAt.toISOString()
-  };
+  if (!confirmedReservation) {
+  return NextResponse.json(
+    { error: 'Reservation not found' },
+    { status: 404 }
+  );
+}
 
-  if (idempotencyKey) {
-    await storeIdempotentResponse(idempotencyKey, 'POST', `/api/reservations/${params.id}/confirm`, requestHash, 200, payload);
-  }
+const payload = {
+  id: confirmedReservation.id,
+  productId: confirmedReservation.productId,
+  warehouseId: confirmedReservation.warehouseId,
+  quantity: confirmedReservation.quantity,
+  status: confirmedReservation.status,
+  expiresAt: confirmedReservation.expiresAt?.toISOString() ?? null,
+};
 
-  return NextResponse.json(payload);
+if (idempotencyKey) {
+  await storeIdempotentResponse(
+    idempotencyKey,
+    'POST',
+    `/api/reservations/${params.id}/confirm`,
+    requestHash,
+    200,
+    payload
+  );
+}
+
+return NextResponse.json(payload);
 }
