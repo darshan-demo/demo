@@ -66,14 +66,27 @@ export async function POST(request: Request, { params }: { params: { id: string 
       }
     });
 
-    await tx.inventory.updateMany({
-      where: { productId: updated.productId, warehouseId: updated.warehouseId },
-      data: {
-        reservedUnits: { decrement: updated.quantity },
-        totalUnits: { decrement: updated.quantity }
-      }
-    });
-
+    if (
+      updated &&
+      updated.productId &&
+      updated.warehouseId &&
+      updated.quantity != null
+) {
+  await tx.inventory.updateMany({
+    where: {
+      productId: updated.productId,
+      warehouseId: updated.warehouseId,
+    },
+    data: {
+      reservedUnits: {
+        decrement: updated.quantity,
+      },
+      totalUnits: {
+        decrement: updated.quantity,
+      },
+    },
+  });
+}
     return updated;
     });
   } catch (error) {
